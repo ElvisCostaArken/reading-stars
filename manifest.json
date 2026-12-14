@@ -1,0 +1,15 @@
+{
+ "name": "My reading stars",
+ "short_name": "Reading stars",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#fff6fa",
+ "theme_color": "#ffd6e8",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

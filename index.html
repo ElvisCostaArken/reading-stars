@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My reading stars</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reading stars">
+<meta name="theme-color" content="#ffd6e8">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6fa,#1d1220);--card:light-dark(#ffffff,#2a1a2e);--ink:light-dark(#3a1730,#fbe9f3);--soft:light-dark(#8a5a78,#d6b3c9);
+--pink:#ff4f9a;--pink2:light-dark(#ffd6e8,#4a2340);--lav:light-dark(#b49cff,#a68cff);--lav2:light-dark(#ece6ff,#33284f);--line:light-dark(#f6d9e7,#3d2840);--mint:#25b98a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,7vw,44px)}h2{font-size:24px;margin-bottom:12px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.hero{background:var(--pink2);padding:calc(20px + env(safe-area-inset-top,0px)) 0 26px;border-radius:0 0 36px 36px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hi{color:var(--soft);font-weight:700;margin:0 0 4px}
+.upd{background:var(--pink);color:#fff;display:inline-flex;gap:8px;align-items:center}
+.upd[disabled]{opacity:.6}
+.sync{font-size:13px;color:var(--soft);margin-top:6px;text-align:end}
+.ringrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:18px}
+.ring{position:relative;max-width:260px;width:100%;margin:0 auto}
+.ring svg{width:100%;display:block}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(34px,9vw,54px);font-weight:600;line-height:1}
+.mid small{color:var(--soft);font-weight:700}
+.stats{display:grid;gap:10px}
+.stat{background:var(--card);border-radius:20px;padding:12px 16px}
+.stat b{font-family:Fredoka,sans-serif;font-size:26px;font-weight:600;display:block;line-height:1.1}
+.stat span{font-size:14px;color:var(--soft);font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.ahead{background:#d7f7ea;color:#0b6b4c}.behind{background:#ffe1ea;color:#a3164f}
+section{padding:26px 0 4px}
+.track{position:relative;height:18px;border-radius:999px;background:var(--lav2);overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--lav),var(--pink));border-radius:999px}
+.track u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px;text-decoration:none}
+.legend{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:700;margin-top:6px;flex-wrap:wrap;gap:4px 12px}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px}
+.q.now{border-color:var(--pink)}
+.q h3{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.q .dates{font-size:13px;color:var(--soft);margin:2px 0 10px}
+.q .pts{font-family:Fredoka,sans-serif;font-size:28px;font-weight:600}
+.q .pts small{font-size:15px;color:var(--soft);font-family:Nunito,sans-serif;font-weight:700}
+.q .track{height:10px;margin-top:8px}
+.star{width:22px;height:22px;flex:none}
+.books{display:grid;gap:10px}
+.book{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px 14px}
+.spine{width:44px;height:58px;border-radius:6px 10px 10px 6px;position:relative;box-shadow:inset 6px 0 0 rgba(0,0,0,.12)}
+.spine::after{content:"";position:absolute;left:12px;right:8px;top:12px;height:4px;border-radius:4px;background:rgba(255,255,255,.7);box-shadow:0 8px 0 rgba(255,255,255,.5)}
+.book h3{font-family:Nunito,sans-serif;font-weight:800;font-size:16px;line-height:1.25}
+.book p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.book .r{text-align:end}
+.score{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600}
+.s100{color:var(--mint)}.s90{color:#d48a00}.slow{color:var(--pink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--card);border:2px solid var(--line);min-height:40px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--card);border-radius:22px;padding:14px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:800;color:var(--soft)}
+.form .full{grid-column:1/-1}
+input,select{width:100%;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.ghost{background:var(--lav2);color:var(--ink)}
+.primary{background:var(--pink);color:#fff}
+.note{font-size:14px;color:var(--soft);margin:10px 0}
+.empty{text-align:center;color:var(--soft);padding:24px;background:var(--card);border-radius:20px}
+a.out{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:var(--lav);color:#21123b;font-weight:800;text-decoration:none;margin:12px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;z-index:5}
+nav button{background:none;display:grid;justify-items:center;gap:2px;padding:4px;border-radius:16px;font-size:13px;color:var(--soft)}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{background:var(--pink2);color:var(--ink)}
+.view[hidden]{display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;z-index:9;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.warn{background:var(--lav2);border-radius:18px;padding:12px 14px;font-size:14px;margin-top:14px}
+@media(max-width:520px){.ringrow{grid-template-columns:1fr}.qs{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .stat:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.track i,#arc{transition:all .8s ease}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <div><p class="hi">Hi reader!</p><h1>My reading stars</h1></div>
+   <div><button class="upd" id="sync" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Update</button><div class="sync" id="synctxt">Not checked yet</div></div>
+  </div>
+  <div class="ringrow">
+   <div class="ring">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--card)" stroke-width="22"/><circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 528" transform="rotate(-90 100 100)"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b49cff"/><stop offset="1" stop-color="#ff4f9a"/></linearGradient></defs></svg>
+    <div class="mid"><div class="big" id="pct">0%</div><small>of my year goal</small></div>
+   </div>
+   <div class="stats">
+    <div class="stat"><b id="earned">0</b><span id="goaltxt">points earned</span></div>
+    <div class="stat"><b id="expected">0</b><span>points expected by today</span></div>
+    <div class="stat"><span id="status" class="badge ahead">On track</span> <span id="statustxt"></span></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div id="v-home" class="view">
+  <section>
+   <h2>My year</h2>
+   <div class="track" aria-hidden="true"><i id="yearbar"></i><u id="yearmark"></u></div>
+   <div class="legend"><span id="yl1"></span><span id="yl2"></span></div>
+  </section>
+  <section>
+   <h2>My year target</h2>
+   <form class="form" id="tform">
+    <label class="full">AR points to reach this school year<input id="t-goal" inputmode="decimal" placeholder="Like: 150"></label>
+    <button class="primary full" type="submit">Save my target</button>
+   </form>
+   <div class="warn" id="goalwarn" hidden>This target is only an example. Type the real goal from school above.</div>
+  </section>
+  <section>
+   <h2>Quarter checkpoints</h2>
+   <div class="qs" id="qs"></div>
+  </section>
+  <section>
+   <h2>Latest books</h2>
+   <div class="books" id="latest"></div>
+  </section>
+ </div>
+
+ <div id="v-books" class="view" hidden>
+  <section>
+   <h2>All my quizzes</h2>
+   <div class="chips" id="qchips"></div>
+   <p class="note" id="booksum"></p>
+   <div class="books" id="allbooks"></div>
+  </section>
+ </div>
+
+ <div id="v-find" class="view" hidden>
+  <section>
+   <h2>Find a book</h2>
+   <form class="form" id="fform">
+    <label class="full">Book name<input id="f-title" placeholder="Like: Wimpy Kid" autocomplete="off"></label>
+    <label class="full">Author<input id="f-author" placeholder="Like: Jeff Kinney" autocomplete="off"></label>
+    <label>Book level<div class="row2"><input id="f-l1" inputmode="decimal" placeholder="from"><input id="f-l2" inputmode="decimal" placeholder="to"></div></label>
+    <label>AR points<div class="row2"><input id="f-p1" inputmode="decimal" placeholder="from"><input id="f-p2" inputmode="decimal" placeholder="to"></div></label>
+   </form>
+   <a class="out" id="arlink" href="https://www.arbookfind.com/" target="_blank" rel="noopener">Look for new books on AR BookFinder</a>
+   <p class="note">AR BookFinder is the official list with every book's level and points. Found one you like? Save it below so it shows up here.</p>
+   <h2 style="margin-top:18px">Results</h2>
+   <div class="books" id="fres"></div>
+  </section>
+  <section>
+   <h2>Save a book I want to read</h2>
+   <form class="form" id="wform">
+    <label class="full">Book name<input id="w-title" required></label>
+    <label class="full">Author<input id="w-author"></label>
+    <label>Book level<input id="w-level" inputmode="decimal"></label>
+    <label>AR points<input id="w-pts" inputmode="decimal"></label>
+    <button class="primary full" type="submit">Save to my list</button>
+   </form>
+  </section>
+ </div>
+
+ <div id="v-set" class="view" hidden>
+  <section>
+   <h2>Settings for grown-ups</h2>
+   <form class="form" id="sform">
+    <label class="full">Year goal (AR points)<input id="s-goal" inputmode="decimal"></label>
+    <label>School year starts<input id="s-start" type="date"></label>
+    <label>School year ends<input id="s-end" type="date"></label>
+    <label>Quarter 1 ends<input id="s-q1" type="date"></label>
+    <label>Quarter 2 ends<input id="s-q2" type="date"></label>
+    <label class="full">Quarter 3 ends<input id="s-q3" type="date"></label>
+    <button class="primary full" type="submit">Save settings</button>
+   </form>
+   <p class="note">Each quarter's checkpoint is the goal split evenly: 25%, 50%, 75% and 100%. "Expected by today" spreads the goal evenly from the first to the last day of school.</p>
+   <p class="note">New quizzes are added once a day from the AR emails. Update fetches the latest list. Settings and saved books stay on this phone.</p>
+  </section>
+ </div>
+</main>
+
+<nav aria-label="Sections">
+ <button type="button" data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Stars</button>
+ <button type="button" data-v="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6"/></svg>My books</button>
+ <button type="button" data-v="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find</button>
+ <button type="button" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const DEF={goal:150,goalSet:false,start:"2026-08-12",end:"2027-05-27",q1:"2026-10-16",q2:"2026-12-18",q3:"2027-03-12",lastSync:null};
+let S={...DEF},Q=new Map(),W=[],busy=false,curQ="all";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmtD=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const r1=n=>Math.round(n*10)/10;
+const COLORS=["#ff4f9a","#b49cff","#ffb3d1","#7fd6c2","#ffc76b","#9fb8ff"];
+const col=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
+
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+
+function quarters(){
+ const s=pd(S.start),e=pd(S.end),b=[s,pd(S.q1),pd(S.q2),pd(S.q3),e];
+ return [0,1,2,3].map(i=>{const from=i?new Date(b[i].getTime()+864e5):b[0];return{n:i+1,from,to:b[i+1]}});
+}
+function yearList(){const s=pd(S.start),e=new Date(pd(S.end).getTime()+864e5);return [...Q.values()].filter(q=>{const d=new Date(q.date);return d>=s&&d<e}).sort((a,b)=>b.date.localeCompare(a.date))}
+function inQ(q,list){const e=new Date(q.to.getTime()+864e5);return list.filter(x=>{const d=new Date(x.date);return d>=q.from&&d<e})}
+
+function bookRow(b){
+ const cls=b.score>=100?"s100":b.score>=85?"s90":"slow";
+ const d=new Date(b.date);
+ return `<div class="book"><div class="spine" style="background:${col(b.title)}"></div><div><h3>${esc(b.title)}</h3><p>${esc(b.author)}${b.level!=null?` · level ${esc(b.level)}`:""}${b.date?` · ${esc(fmtD(d))}`:""}</p></div><div class="r"><div class="score ${cls}">${esc(b.score)}%</div><p>${esc(r1(b.earned))} of ${esc(b.possible)} pts</p></div></div>`;
+}
+
+function render(){
+ const list=yearList(),goal=+S.goal||1,earned=r1(list.reduce((a,b)=>a+b.earned,0));
+ const s=pd(S.start),e=pd(S.end),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const frac=Math.min(1,Math.max(0,(today-s)/(e-s))),exp=r1(goal*frac),pct=Math.round(earned/goal*100);
+ $("pct").textContent=pct+"%";
+ $("arc").setAttribute("stroke-dasharray",`${Math.min(1,earned/goal)*527.8} 528`);
+ $("earned").textContent=earned;
+ $("goaltxt").textContent=`points earned of ${goal}`;
+ $("expected").textContent=exp;
+ const diff=r1(earned-exp),st=$("status");
+ st.className="badge "+(diff>=0?"ahead":"behind");st.textContent=diff>=0?"Ahead!":"Catch up";
+ $("statustxt").textContent=diff>=0?`${diff} points ahead of plan`:`${-diff} points to catch up`;
+ $("yearbar").style.width=Math.min(100,earned/goal*100)+"%";
+ $("yearmark").style.left=`calc(${frac*100}% - 1px)`;
+ $("yl1").textContent=`${earned} of ${goal} points (${pct}%)`;
+ $("yl2").textContent=`Line = where we planned to be today (${Math.round(frac*100)}%)`;
+ $("goalwarn").hidden=!!S.goalSet;
+ const qs=quarters(),per=goal/4;
+ $("qs").innerHTML=qs.map(q=>{
+  const pts=r1(inQ(q,list).reduce((a,b)=>a+b.earned,0)),cum=r1(per*q.n),now2=today>=q.from&&today<=q.to,done=pts>=per;
+  return `<div class="q${now2?" now":""}"><h3>Quarter ${q.n}${done?'<svg class="star" viewBox="0 0 24 24"><path fill="#ffc23d" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>':""}</h3><div class="dates">${esc(fmtD(q.from))} to ${esc(fmtD(q.to))}${now2?" · now":""}</div><div class="pts">${pts} <small>of ${r1(per)} pts</small></div><div class="track"><i style="width:${Math.min(100,pts/per*100)}%"></i></div><div class="dates" style="margin:8px 0 0">Year total by the end: ${cum} pts</div></div>`;
+ }).join("");
+ $("latest").innerHTML=list.slice(0,5).map(bookRow).join("")||'<div class="empty">No quizzes yet this year.</div>';
+ $("qchips").innerHTML=[["all","Whole year"],...qs.map(q=>[String(q.n),"Q"+q.n])].map(([v,l])=>`<button type="button" class="chip" data-q="${v}" aria-pressed="${curQ===v}">${l}</button>`).join("");
+ const sub=curQ==="all"?list:inQ(qs[+curQ-1],list);
+ const avg=sub.length?Math.round(sub.reduce((a,b)=>a+b.score,0)/sub.length):0;
+ $("booksum").textContent=sub.length?`${sub.length} books · ${r1(sub.reduce((a,b)=>a+b.earned,0))} points · average score ${avg}%`:"";
+ $("allbooks").innerHTML=sub.map(bookRow).join("")||'<div class="empty">No quizzes in this quarter yet.</div>';
+ $("synctxt").textContent=S.lastSync?"Updated "+new Date(S.lastSync).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Not checked yet";
+ find();
+}
+
+function find(){
+ const t=$("f-title").value.trim().toLowerCase(),a=$("f-author").value.trim().toLowerCase();
+ const n=v=>v.trim()===""?null:parseFloat(v);
+ const l1=n($("f-l1").value),l2=n($("f-l2").value),p1=n($("f-p1").value),p2=n($("f-p2").value);
+ const pool=[...W.map(w=>({...w,want:true})),...[...Q.values()].map(q=>({title:q.title,author:q.author,level:q.level,points:q.possible,read:q.score}))];
+ const seen=new Set();
+ const res=pool.filter(b=>{const k=b.title.toLowerCase();if(seen.has(k))return false;seen.add(k);
+  if(t&&!k.includes(t))return false;if(a&&!(b.author||"").toLowerCase().includes(a))return false;
+  if(l1!=null&&!(b.level>=l1))return false;if(l2!=null&&!(b.level<=l2))return false;
+  if(p1!=null&&!(b.points>=p1))return false;if(p2!=null&&!(b.points<=p2))return false;return true});
+ const any=t||a||l1!=null||l2!=null||p1!=null||p2!=null;
+ $("fres").innerHTML=(any?res:res.filter(b=>b.want)).slice(0,40).map(b=>`<div class="book"><div class="spine" style="background:${col(b.title)}"></div><div><h3>${esc(b.title)}</h3><p>${esc(b.author||"")}</p></div><div class="r"><p>Level <b>${esc(b.level??"?")}</b></p><p><b>${esc(b.points??"?")}</b> pts</p><p>${b.want?"Want to read":"Read · "+esc(b.read)+"%"}</p></div></div>`).join("")||`<div class="empty">${any?"Not in my books yet. Try AR BookFinder above!":"Type a name, author, level or points to search my books and saved list."}</div>`;
+}
+
+
+/* ---------- storage on this phone ---------- */
+const LS="reading-stars-v1";
+let local={};
+function loadLocal(){try{local=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){local={}}W=local.W||[];if(local.data)apply(local.data)}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
+function apply(d){
+ for(const k of["goal","goalSet","start","end","q1","q2","q3"])if(d[k]!=null)S[k]=d[k];
+ if(local.own)Object.assign(S,local.own);
+ Q=new Map((d.quizzes||[]).map(q=>[q.date,{key:q.date,...q}]));S.lastSync=d.updated||null;
+}
+async function saveSettings(){local.own={goal:S.goal,goalSet:S.goalSet,start:S.start,end:S.end,q1:S.q1,q2:S.q2,q3:S.q3};saveLocal()}
+async function saveWish(){local.W=W;saveLocal()}
+async function sync(auto){
+ if(busy)return;busy=true;const btn=$("sync");btn.disabled=true;$("synctxt").textContent="Getting new books...";
+ try{
+  const before=Q.size;
+  const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
+  const d=await r.json();local.data=d;saveLocal();apply(d);render();
+  const added=Q.size-before;if(!auto)toast(added>0?`Yay! ${added} new book${added>1?"s":""} added`:"All up to date");
+ }catch(e){$("synctxt").textContent="Offline. Showing saved books.";if(!auto)toast("Couldn't update right now. Try again later.")}
+ finally{busy=false;btn.disabled=false}
+}
+/* ---------- events ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
+ document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="v-"+b.dataset.v);window.scrollTo(0,0)}));
+$("qchips").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){curQ=b.dataset.q;render()}});
+$("sync").addEventListener("click",()=>sync(false));
+["f-title","f-author","f-l1","f-l2","f-p1","f-p2"].forEach(id=>$(id).addEventListener("input",find));
+$("fform").addEventListener("submit",e=>e.preventDefault());
+$("wform").addEventListener("submit",async e=>{e.preventDefault();const t=$("w-title").value.trim();if(!t)return;
+ const n=v=>v.trim()===""?null:parseFloat(v);
+ const w={id:Date.now().toString(36),title:t,author:$("w-author").value.trim(),level:n($("w-level").value),points:n($("w-pts").value)};
+ W.push(w);await saveWish();e.target.reset();find();toast("Saved to my list")});
+$("tform").addEventListener("submit",async e=>{e.preventDefault();const g=parseFloat($("t-goal").value);
+ if(!(g>0)){toast("Type a number of points");return}
+ S.goal=g;S.goalSet=true;$("s-goal").value=g;await saveSettings();render();toast("Target saved!")});
+function fillSettings(){$("t-goal").value=S.goalSet?S.goal:"";$("s-goal").value=S.goal;$("s-start").value=S.start;$("s-end").value=S.end;$("s-q1").value=S.q1;$("s-q2").value=S.q2;$("s-q3").value=S.q3}
+$("sform").addEventListener("submit",async e=>{e.preventDefault();const g=parseFloat($("s-goal").value);
+ if(g>0){S.goal=g;S.goalSet=true}
+ for(const k of["start","end","q1","q2","q3"]){const v=$("s-"+k).value;if(v)S[k]=v}
+ await saveSettings();fillSettings();render();toast("Settings saved")});
+
+loadLocal();fillSettings();render();sync(true);
+}
+</script>
+</body>
+</html>
